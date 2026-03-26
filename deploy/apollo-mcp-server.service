@@ -1,0 +1,78 @@
+# /etc/systemd/system/apollo-mcp-server.service
+#
+# systemd unit file for the Apollo Pharmacy MCP Server.
+# Install:
+#   sudo cp deploy/apollo-mcp-server.service /etc/systemd/system/
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now apollo-mcp-server
+#
+# View logs:
+#   journalctl -u apollo-mcp-server -f
+
+[Unit]
+Description=Apollo Pharmacy MCP Server
+Documentation=https://modelcontextprotocol.io
+# Wait for the network and DNS to be fully up before starting
+After=network-online.target
+Wants=network-online.target
+# Limit restart storms to 3 restarts per 60 seconds
+StartLimitIntervalSec=60
+StartLimitBurst=3
+
+[Service]
+Type=simple
+User=apollo-mcp
+Group=apollo-mcp
+WorkingDirectory=/opt/apollo-mcp-server
+
+# Load secrets from a dedicated env file.
+# File must be: chmod 600, chown root:apollo-mcp
+# In production, this file is populated by an Azure Key Vault reference
+# or written by a startup script that calls the Key Vault REST API.
+EnvironmentFile=/etc/apollo-mcp/production.env
+
+# Use the console script installed into the venv
+ExecStart=/opt/apollo-mcp-server/.venv/bin/apollo-mcp-server
+ExecReload=/bin/kill -HUP $MAINPID
+
+# Restart on non-zero exit or signal, but NOT on clean exit (code 0)
+Restart=on-failure
+RestartSec=5s
+TimeoutStopSec=30
+
+# ---------------------------------------------------------------------------
+# Security hardening (systemd hardening directives)
+# ---------------------------------------------------------------------------
+# Prevent privilege escalation
+NoNewPrivileges=yes
+
+# Private /tmp — process cannot read other processes' temp files
+PrivateTmp=yes
+
+# Mount / read-only except explicit ReadWritePaths
+ProtectSystem=strict
+
+# Disallow write access to /home and /root
+ProtectHome=yes
+
+# Allow writes only to log dir and app dir
+ReadWritePaths=/var/log/apollo-mcp /opt/apollo-mcp-server
+
+# Prevent access to kernel tunables
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+
+# Restrict system calls to those used by typical Python services
+SystemCallFilter=@system-service
+SystemCallErrorNumber=EPERM
+
+# ---------------------------------------------------------------------------
+# Logging — output goes to journald, picked up by Azure Monitor Agent
+# ---------------------------------------------------------------------------
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=apollo-mcp-server
+
+[Install]
+WantedBy=multi-user.target

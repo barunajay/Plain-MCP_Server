@@ -1,0 +1,10 @@
+# Development and testing dependencies
+-r requirements.txt
+
+pytest==8.3.2
+pytest-asyncio==0.23.8
+pytest-mock==3.14.0
+respx==0.21.1          # httpx request mocking
+ruff==0.5.7            # linter / formatter
+bandit==1.7.9          # security linter
+pip-audit==2.7.3       # dependency vulnerability scan

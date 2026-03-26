@@ -1,0 +1,19 @@
+{
+  "permissions": {
+    "allow": [
+      "Read(//c/Samples/Demo/MCP/mcp-database-demo//**)",
+      "Read(//c/Samples/Demo/MCP/mcp-demo//**)",
+      "Bash(python -m venv .venv)",
+      "Bash(.venv/Scripts/pip install:*)",
+      "Bash(.venv/Scripts/python -c \"import mcp; print\\(mcp.__version__\\); import mcp.server; print\\(dir\\(mcp.server\\)\\)\")",
+      "Bash(.venv/Scripts/python -c \"import mcp.server; print\\(dir\\(mcp.server\\)\\)\")",
+      "Bash(.venv/Scripts/python -c \"from mcp.server.fastmcp import FastMCP; print\\(''FastMCP available''\\)\")",
+      "Bash(.venv/Scripts/python -c \":*)",
+      "Bash(.venv/Scripts/python -c \"import fastapi, uvicorn; print\\(''FastAPI and uvicorn available''\\)\")"
+    ],
+    "additionalDirectories": [
+      "c:\\Samples\\Demo\\MCP\\Plain-MCP_Server\\apollo_mcp",
+      "c:\\Users\\ajaybarun\\.claude\\projects\\c--Samples-Demo-MCP-Plain-MCP-Server\\memory"
+    ]
+  }
+}
